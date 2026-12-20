@@ -41,8 +41,8 @@ button.gold{background:linear-gradient(180deg,#ffd54a,#f2a40c);color:#0e2a66;box
 button.big{width:100%;padding:15px;font-size:16px;border-radius:16px}
 .scroll{overflow-x:auto;border-radius:var(--r);background:var(--card);box-shadow:var(--shadow);border:1px solid var(--line)}
 table{border-collapse:separate;border-spacing:0;width:100%;min-width:0;text-align:center}
-th{background:linear-gradient(180deg,var(--head2),var(--head));color:#fff;padding:12px 4px;font-size:12px}th.gs{background:linear-gradient(180deg,#b8f03c,#8fd21f);color:#0b2766}
-td{padding:12px 4px;border-top:1px solid var(--line);font-size:13px;font-variant-numeric:tabular-nums}
+th{background:linear-gradient(180deg,var(--head2),var(--head));color:#fff;padding:16px 8px;font-size:13.5px;line-height:1.6}th.gs{background:linear-gradient(180deg,#b8f03c,#8fd21f);color:#0b2766}
+td{padding:20px 8px;border-top:1px solid var(--line);font-size:16px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.5}
 td:first-child{color:var(--head2)}
 tbody tr:nth-child(even) td{background:var(--row)}td.sum{background:var(--sum)!important;color:#0b2766}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) td.sum{color:#e8f7c0}}
@@ -52,10 +52,10 @@ input[type=checkbox]{width:24px;height:24px;padding:0;accent-color:var(--green);
 textarea{width:100%;min-height:150px;font:inherit;font-size:13px;direction:rtl;background:var(--field);color:var(--ink);border:1.5px solid var(--line);border-radius:12px;padding:10px;line-height:1.8}
 .note{font-size:12px;color:var(--muted);margin-top:10px;line-height:1.9}
 .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.row button{flex:1;min-width:130px}
-tfoot td{background:linear-gradient(180deg,#ffe9a3,#ffd36a)!important;color:#0e2a66;border-top:3px solid var(--head);font-size:16px}
+tfoot td{background:linear-gradient(180deg,#ffe9a3,#ffd36a)!important;color:#0e2a66;border-top:3px solid var(--head);font-size:18px}
 tfoot td.gt{background:#ffd2c8!important;color:var(--red);font-size:18px}
 .tm{font-size:11px}
-@media(max-width:520px){th{font-size:10.5px;padding:10px 2px}td{font-size:11.5px;padding:11px 2px}tfoot td{font-size:12px}tfoot td.gt{font-size:13px}input[type=checkbox]{width:20px;height:20px}}
+@media(max-width:520px){th{font-size:12px;padding:14px 6px}td{font-size:15px;padding:18px 6px}tfoot td{font-size:15px}tfoot td.gt{font-size:16px}input[type=checkbox]{width:20px;height:20px}}
 .sel{margin-bottom:10px}
 .pay{display:grid;grid-template-columns:86px 1fr 1fr 84px;gap:8px;align-items:center;margin-top:8px}
 .pay.h{font-size:11px;color:var(--muted);margin-top:0}.pay span.r{font-size:12px;text-align:center}
@@ -110,7 +110,7 @@ details.acc>.panel{border:0;box-shadow:none;border-radius:0;border-top:1px solid
 <details class="acc"><summary>اطلاعات این دوره</summary>
 <div class="panel">
  <div class="f"><div><label>تاریخ صدور</label><div style="display:flex;gap:6px"><input id="iss" placeholder="مثلاً ۲۹ آذر ۱۴۰۵"><button class="gray" id="issToday" style="padding:0 14px;white-space:nowrap">امروز</button></div></div><div><label>مهلت پرداخت</label><input id="due" placeholder="مثلاً تا ۱۰ دی"></div></div>
- <label style="display:flex;gap:8px;align-items:center;margin-top:12px;font-size:13px"><input type="checkbox" id="fShow">نمایش «صندوق ساختمان» (برای من و واحدها)</label>
+ <label class="adm" style="display:flex;gap:8px;align-items:center;margin-top:12px;font-size:13px"><input type="checkbox" id="fShow">مخفی کردن «صندوق ساختمان» از اعضا (واحدها)</label>
  <label style="display:flex;gap:8px;align-items:center;margin-top:8px;font-size:13px"><input type="checkbox" id="faT" checked>تایپ فارسی با کیبورد انگلیسی</label>
  <label style="font-size:12px;margin-top:10px;display:block;color:var(--muted)">اعلان برای واحدها (اختیاری)</label><textarea id="ntc" style="min-height:70px" placeholder="مثلاً: آب روز ۲۰ ام قطع است"></textarea>
 </div>
@@ -440,18 +440,18 @@ else if(HOSTED){pubBar(ghc()?(GH.auto?'☁️ انتشار خودکار فعال
 /* ===== نام واحد، تاریخ، رسید، صندوق، نمودار ===== */
 const ul=u=>names[u]?('واحد '+fa(u+1)+' — '+names[u]):'واحد '+fa(u+1);
 function today(){try{return new Date().toLocaleDateString('fa-IR',{year:'numeric',month:'long',day:'numeric'})}catch(e){return ''}}
-function syncMeta(){$('iss').value=issued;$('due').value=due;$('ntc').value=notice;$('fShow').checked=!!showFund;$('f0').value=fund0?pd(fund0):'';$('faT').checked=faType}
+function syncMeta(){$('iss').value=issued;$('due').value=due;$('ntc').value=notice;$('fShow').checked=!showFund;$('f0').value=fund0?pd(fund0):'';$('faT').checked=faType}
 if(!VIEW&&!issued)issued=today();
 $('iss').oninput=()=>{issued=$('iss').value;render()};$('due').oninput=()=>{due=$('due').value;render()};$('ntc').oninput=()=>{notice=$('ntc').value;render()};
 $('issToday').onclick=()=>{issued=today();syncMeta();render()};
-$('fShow').onchange=()=>{showFund=$('fShow').checked;render()};
+$('fShow').onchange=()=>{showFund=!$('fShow').checked;render()};
 const sumPay=()=>Object.keys(pay).filter(k=>+k<N()).reduce((a,k)=>a+(pay[k]||0),0);
 const fundBal=()=>fund0+sumPay()-spent.reduce((a,x)=>a+x.a,0);
 const money=v=>fa(Math.round(v))+' تومان';
 function short(v){return v>=1e6?fa((v/1e6).toFixed(1))+' م':v>=1e3?fa(Math.round(v/1e3))+' ه':fa(Math.round(v))}
 let chM='total';
 function renderLog(){const rows=plog.map(x=>`<div class="lrow"><span>${esc(ul(x.u))}<small>${esc(x.d||'')}${x.t?' · '+esc(x.t):''}</small></span><b>${money(x.a)}</b><button class="gray" data-rc="${x.id}">رسید</button><button class="x adm" data-dl="${x.id}">حذف</button></div>`).join('');$('plList').innerHTML=rows||'<div class="note">هنوز پرداختی ثبت نشده است.</div>'}
-function renderFund(){$('fundWrap').style.display=!showFund?'none':'';const sp=spent.reduce((a,x)=>a+x.a,0),col=sumPay();
+function renderFund(){$('fundWrap').style.display=(VIEW&&!showFund)?'none':'';const sp=spent.reduce((a,x)=>a+x.a,0),col=sumPay();
  $('fundStat').innerHTML=`<div>موجودی ابتدای دوره<b>${money(fund0)}</b></div><div>دریافتی از واحدها<b>${money(col)}</b></div><div>هزینهٔ پرداخت‌شده<b>${money(sp)}</b></div><div>موجودی فعلی<b style="color:var(--${fundBal()<0?'red':'green'})">${money(fundBal())}</b></div>`;
  $('spList').innerHTML=spent.map(x=>`<div class="lrow"><span>${esc(x.n)}<small>${esc(x.d||'')}</small></span><b>${money(x.a)}</b><button class="x adm" data-ds="${x.id}">حذف</button></div>`).join('')}
 function ptot(d){const n=Math.max(1,Math.min(60,Math.round(norm(d.n))||1)),m={};let t=0;(d.items||[]).forEach(it=>{const v=it.mode==='each'?norm(it.total)*n:norm(it.total);m[it.name]=(m[it.name]||0)+v;t+=v});return {m,t}}
