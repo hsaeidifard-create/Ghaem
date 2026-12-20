@@ -55,7 +55,7 @@ textarea{width:100%;min-height:150px;font:inherit;font-size:13px;direction:rtl;b
 tfoot td{background:linear-gradient(180deg,#ffe9a3,#ffd36a)!important;color:#0e2a66;border-top:3px solid var(--head);font-size:18px}
 tfoot td.gt{background:#ffd2c8!important;color:var(--red);font-size:18px}
 .tm{font-size:11px}
-@media(max-width:520px){th{font-size:12px;padding:14px 6px}td{font-size:15px;padding:18px 6px}tfoot td{font-size:15px}tfoot td.gt{font-size:16px}input[type=checkbox]{width:20px;height:20px}}
+@media(max-width:520px){th{font-size:13px;padding:16px 8px}td{font-size:16px;padding:20px 8px}td input[type=checkbox]{width:22px;height:22px}tfoot td{font-size:15px}tfoot td.gt{font-size:16px}input[type=checkbox]{width:20px;height:20px}}
 .sel{margin-bottom:10px}
 .pay{display:grid;grid-template-columns:86px 1fr 1fr 84px;gap:8px;align-items:center;margin-top:8px}
 .pay.h{font-size:11px;color:var(--muted);margin-top:0}.pay span.r{font-size:12px;text-align:center}
@@ -98,13 +98,18 @@ details.acc>.panel{border:0;box-shadow:none;border-radius:0;border-top:1px solid
 .mst{font-size:13px;margin:10px 2px;line-height:1.9}
 .ro-note{display:none}body.v .ro-note{display:block}
 
+.scroll{-webkit-overflow-scrolling:touch}
+th:first-child,td:first-child{position:sticky;right:0;z-index:2}
+tbody tr:nth-child(odd) td:first-child{background:var(--card)}
 .newb{display:inline-block;background:var(--red);color:#fff;border-radius:99px;padding:1px 9px;font-size:11px;margin-left:6px}
 .dot{display:inline-block;width:11px;height:11px;border-radius:50%;margin-left:8px;vertical-align:middle}
 .vonly{display:none}body.v .vonly{display:block}
 .rmf{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
-tbody tr.ok td:not(.sum){background-image:linear-gradient(rgba(46,160,67,.17),rgba(46,160,67,.17))}
-tbody tr.dbt td:first-child{box-shadow:inset -5px 0 0 rgba(220,53,69,.55)}
-tbody tr.ok td:first-child{box-shadow:inset -5px 0 0 rgba(46,160,67,.7)}
+tbody td.sum.bad{background:#ffc9c4!important;color:#9b1c1c}
+tbody td.pv-bad{background:#ffe9e6!important;color:#b3261e}
+tbody td.pv-good{background:#f2fadf!important;color:#1b6b34}
+tfoot td.gt.good{background:#e6f7b8!important;color:#1b6b34}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) tbody td.sum.bad{background:#5a2328!important;color:#ffb4ad}:root:not([data-theme="light"]) tbody td.pv-bad{background:#3a1f26!important;color:#ff9a92}:root:not([data-theme="light"]) tbody td.pv-good{background:#1f2f22!important;color:#9fe3a8}:root:not([data-theme="light"]) tfoot td.gt.good{background:#2b3d1c!important;color:#c7f08a}}
 tbody tr.mine td{box-shadow:inset 0 3px 0 var(--accent),inset 0 -3px 0 var(--accent)}
 </style>
 </head>
@@ -575,8 +580,14 @@ const stTxt=r=>r>0?['باقی‌مانده '+fa(r),'var(--red)']:r<0?['بستا�
 let myU=LS.g('ghaem-myunit');myU=myU===null||myU===''?-1:+myU;
 function post(){
  const n=N(),tot=calc(),any=items.some(i=>norm(i.total)>0),extra=[];
- Array.from($('tb').rows).forEach((tr,u)=>{const t=tot[u]||0,p=pay[u]||0;tr.classList.toggle('ok',(t>0&&p>=t)||(t<=0&&(prev[u]||0)<0&&any));tr.classList.toggle('dbt',t>0&&p<t);tr.classList.toggle('mine',VIEW&&u===myU);
+ {const th=$('th').querySelectorAll('th').length;$('tb').closest('table').style.minWidth=(th*100)+'px'}
+ const pvI=Array.from($('th').querySelectorAll('th')).findIndex(h=>h.textContent.trim()==='مانده قبلی');let allOk=any,anyBad=false;
+ Array.from($('tb').rows).forEach((tr,u)=>{const t=tot[u]||0,p=pay[u]||0,ok=(t>0&&p>=t)||(t<=0&&(prev[u]||0)<0&&any),bad=t>0&&p<t;if(bad)anyBad=true;
+  const sc=tr.querySelector('td.sum');if(sc){sc.classList.toggle('bad',bad)}
+  if(pvI>=0){const pc=tr.cells[pvI];if(pc){pc.classList.toggle('pv-bad',bad&&(prev[u]||0)>0);pc.classList.toggle('pv-good',ok&&!!prev[u])}}
+  tr.classList.toggle('mine',VIEW&&u===myU);
   if(!VIEW&&t>=0&&p>t)extra.push(ul(u)+': پرداخت از جمع کل بیشتر است ('+fa(p-t)+' تومان اضافه) و به‌عنوان بستانکاری به دورهٔ بعد می‌رود.')});
+ const gt=document.querySelector('#tf td.gt');if(gt)gt.classList.toggle('good',any&&!anyBad&&tot.some(v=>v>0));
  if(!VIEW&&extra.length){const w=$('warn');w.hidden=false;w.innerHTML=(w.innerHTML?w.innerHTML+'<br>':'')+extra.join('<br>')}
  const nt=$('notice');if(notice.trim()){const h=hs(notice.trim()),seen=LS.g('ghaem-seen-notice')===h;nt.innerHTML=(VIEW&&!seen?'<span class="newb">جدید</span> ':'')+'📢 '+esc(notice.trim());nt.dataset.h=h;nt.style.cursor=VIEW&&!seen?'pointer':''}
  uBtn();myCard();renderPie();renderHist();rmSync()}
