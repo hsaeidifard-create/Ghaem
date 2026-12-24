@@ -1,4 +1,5 @@
-name: Build Ghaem member APK
+
+name: Build Ghaem Release APK
 
 on:
   workflow_dispatch:
@@ -13,7 +14,6 @@ jobs:
 
       - name: Unpack Android source
         run: |
-          test -f ghaem-member-apk-source.zip
           unzip -q ghaem-member-apk-source.zip -d android-source
           test -f android-source/ghaem-member-apk/app/build.gradle
 
@@ -28,18 +28,31 @@ jobs:
 
       - name: Install Android SDK packages
         run: sdkmanager 'platform-tools' 'platforms;android-35' 'build-tools;35.0.0'
+
+      - name: Prepare release signing key
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+        run: |
+          echo "$KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/ghaem-release-key.jks"
+          test -s "$RUNNER_TEMP/ghaem-release-key.jks"
+
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
 
-      - name: Build debug APK
+      - name: Build signed release APK
         working-directory: android-source/ghaem-member-apk
-        run: gradle assembleDebug
+        env:
+          RELEASE_KEYSTORE_PATH: ${{ runner.temp }}/ghaem-release-key.jks
+          RELEASE_STORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          RELEASE_KEY_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          RELEASE_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+        run: gradle assembleRelease
 
-      - name: Upload APK
+      - name: Upload signed APK
         uses: actions/upload-artifact@v4
         with:
-          name: ghaem-member-debug-apk
-          path: android-source/ghaem-member-apk/app/build/outputs/apk/debug/app-debug.apk
+          name: ghaem-member-release-apk
+          path: android-source/ghaem-member-apk/app/build/outputs/apk/release/app-release.apk
           if-no-files-found: error
