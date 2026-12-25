@@ -647,7 +647,7 @@ function post(){
   tr.classList.toggle('mine',VIEW&&u===myU);
   if(!VIEW&&t>=0&&p>t)extra.push(ul(u)+': پرداخت از جمع کل بیشتر است ('+fa(p-t)+' تومان اضافه) و به‌عنوان بستانکاری به دورهٔ بعد می‌رود.')});
  const gt=document.querySelector('#tf td.gt');if(gt)gt.classList.toggle('good',any&&!anyBad&&tot.some(v=>v>0));
- if(!VIEW&&extra.length){const w=$('warn');w.hidden=false;w.innerHTML=(w.innerHTML?w.innerHTML+'<br>':'')+extra.join('<br>')}
+ if(!VIEW){const w=$('warn'),prevX=w.dataset.x||'';if(prevX&&w.innerHTML.endsWith(prevX)){w.innerHTML=w.innerHTML.slice(0,w.innerHTML.length-prevX.length).replace(/<br>$/,'')}const xh=extra.join('<br>');w.dataset.x=xh;if(xh){w.hidden=false;w.innerHTML=(w.innerHTML?w.innerHTML+'<br>':'')+xh}else if(!w.innerHTML)w.hidden=true}
  const nt=$('notice');if(notice.trim()){const h=hs(notice.trim()),seen=LS.g('ghaem-seen-notice')===h;nt.innerHTML=(VIEW&&!seen?'<span class="newb">جدید</span> ':'')+'📢 '+esc(notice.trim());nt.dataset.h=h;nt.style.cursor=VIEW&&!seen?'pointer':''}
  uBtn();myCard();renderPie();renderHist();rmSync()}
 $('notice').addEventListener('click',()=>{if(VIEW&&$('notice').dataset.h){LS.s('ghaem-seen-notice',$('notice').dataset.h);post()}});
