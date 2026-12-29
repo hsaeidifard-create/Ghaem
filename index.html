@@ -232,7 +232,7 @@ tbody tr.mine td{box-shadow:inset 0 3px 0 var(--accent),inset 0 -3px 0 var(--acc
 <details class="acc"><summary>صندوق ساختمان</summary>
 <div class="panel">
  <div class="stat3" id="fundStat"></div>
- <div class="adm"><div class="f" style="margin-top:12px"><div><label>موجودی ابتدای دوره (تومان)</label><input id="f0" inputmode="numeric" dir="ltr"></div><div><label>شرح هزینهٔ انجام‌شده</label><input id="spN" placeholder="مثلاً تعمیر آسانسور"></div><div><label>مبلغ (تومان)</label><input id="spA" inputmode="numeric" dir="ltr"></div><div><label>تاریخ</label><input id="spD" placeholder="خالی = امروز"></div></div><button id="spAdd" class="add">+ ثبت هزینهٔ پرداخت‌شده</button>
+ <div class="adm"><div class="f" style="margin-top:12px"><div><label>موجودی ابتدای دوره (تومان)</label><input id="f0" inputmode="numeric" dir="ltr"></div><div><label>شرح هزینهٔ انجام‌شده</label><input id="spN" placeholder="مثلاً تعمیر آسانسور"></div><div><label>مبلغ (تومان)</label><input id="spA" inputmode="numeric" dir="ltr"></div><div><label>تاریخ</label><input id="spD" placeholder="خالی = امروز"></div></div><div class="row" style="margin-top:8px"><label class="gray" style="cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:10px 14px;border-radius:14px">📷 عکس رسید یا فاکتور (اختیاری)<input type="file" id="spF" accept="image/*" hidden></label><span class="note" id="spFn" style="margin:0"></span></div><input type="file" id="spF2" accept="image/*" hidden><button id="spAdd" class="add">+ ثبت هزینهٔ پرداخت‌شده</button>
  </div>
  <div id="spList"></div>
 </div>
@@ -501,7 +501,7 @@ function ghc(){return GH&&GH.o&&GH.r&&GH.t?GH:null}
 function pubBar(t,link){const e=$('pubB');e.hidden=!t;e.textContent=t||'';e.className='pubb'+(link?' link':'')}
 $('pubB').onclick=()=>{if(viewArc){viewArc=0;loadView()}};
 function clock(){try{return new Date().toLocaleTimeString('fa-IR',{hour:'2-digit',minute:'2-digit'})}catch(e){return ''}}
-function pubData(){return JSON.stringify({v:1,state:snap(),archive})}
+function pubData(){const st=snap();st.spent=(st.spent||[]).map(x=>{const y=Object.assign({},x);delete y.ph;return y});return JSON.stringify({v:1,state:st,archive})}
 function b64u(t){return btoa(unescape(encodeURIComponent(t)))}
 function hs(t){let h=5381;for(let i=0;i<t.length;i++)h=((h<<5)+h+t.charCodeAt(i))|0;return h+':'+t.length}
 function hasData(){return items.some(i=>norm(i.total)>0)||archive.length>0||Object.keys(prev).length>0||Object.keys(pay).length>0||(board&&board.length>0)||(notice||'').trim()!==''||Object.values(privateMessages||{}).some(v=>String(v||'').trim())||(events&&events.length>0)}
@@ -557,7 +557,7 @@ let chM='total';
 function renderLog(){const rows=plog.map(x=>`<div class="lrow"><span>${esc(ul(x.u))}<small>${esc(x.d||'')}${x.t?' · '+esc(x.t):''}</small></span><b>${money(x.a)}</b><button class="gray" data-rc="${x.id}">رسید</button><button class="gray adm" data-ed="${x.id}">ویرایش</button><button class="x adm" data-dl="${x.id}">حذف</button></div>`).join('');$('plList').innerHTML=rows||'<div class="note">هنوز پرداختی ثبت نشده است.</div>'}
 function renderFund(){$('fundWrap').style.display=(VIEW&&!showFund)?'none':'';const sp=spent.reduce((a,x)=>a+x.a,0),col=sumPay();
  $('fundStat').innerHTML=`<div>موجودی ابتدای دوره<b>${money(fund0)}</b></div><div>دریافتی از واحدها<b>${money(col)}</b></div><div>هزینهٔ پرداخت‌شده<b>${money(sp)}</b></div><div>موجودی فعلی<b style="color:var(--${fundBal()<0?'red':'green'})">${money(fundBal())}</b></div>`;
- $('spList').innerHTML=spent.map(x=>`<div class="lrow"><span>${esc(x.n)}<small>${esc(x.d||'')}</small></span><b>${money(x.a)}</b><button class="gray adm" data-es="${x.id}">ویرایش</button><button class="x adm" data-ds="${x.id}">حذف</button></div>`).join('')}
+ $('spList').innerHTML=spent.map(x=>`<div class="lrow"><span>${esc(x.n)}<small>${esc(x.d||'')}</small></span><b>${money(x.a)}</b>${x.ph||x.img?`<button class="gray" data-im="${x.id}">🧾 رسید</button>`:''}<button class="gray adm" data-ph="${x.id}">📷</button><button class="gray adm" data-es="${x.id}">ویرایش</button><button class="x adm" data-ds="${x.id}">حذف</button></div>`).join('')}
 function ptot(d){const n=Math.max(1,Math.min(60,Math.round(norm(d.n))||1)),m={};let t=0;(d.items||[]).forEach(it=>{const v=it.mode==='each'?norm(it.total)*n:norm(it.total);m[it.name]=(m[it.name]||0)+v;t+=v});return {m,t}}
 function renderChart(){const pts=[...archive].reverse().slice(-11).map(a=>({name:a.name,...ptot(a.data)}));pts.push({name:'دورهٔ فعلی',...ptot(snap())});
  const names2=[];pts.forEach(p=>Object.keys(p.m).forEach(k=>{if(names2.indexOf(k)<0)names2.push(k)}));if(chM!=='total'&&names2.indexOf(chM)<0)chM='total';
@@ -578,7 +578,7 @@ $('plAdd').onclick=()=>{const a=Math.round(norm($('plA').value));if(!(a>0)){aler
 $('plList').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
  if(b.dataset.rc){const x=plog.find(q=>q.id==b.dataset.rc);if(!x)return;const rem=Math.max(0,calc()[x.u]-(pay[x.u]||0));copyText(['رسید پرداخت','ساختمان: '+$('t2').value,ul(x.u),'مبلغ: '+fa(x.a)+' تومان','تاریخ: '+(x.d||''),x.t?'توضیح: '+x.t:'','باقی‌مانده: '+fa(rem)+' تومان'].filter(Boolean).join('\n'),b)}
  if(b.dataset.dl&&confirm('این پرداخت حذف شود؟ (مبلغش از پرداخت‌شدهٔ واحد کم می‌شود)')){const x=plog.find(q=>q.id==b.dataset.dl);if(x){pay[x.u]=Math.max(0,(pay[x.u]||0)-x.a);plog=plog.filter(q=>q!==x);render();renderPay()}}});
-$('spAdd').onclick=()=>{const a=Math.round(norm($('spA').value)),n=$('spN').value.trim();if(!(a>0)||!n){alert('شرح و مبلغ را وارد کنید.');return}spent.unshift({id:Date.now(),n,a,d:$('spD').value.trim()||today()});$('spA').value='';$('spN').value='';render()};
+$('spAdd').onclick=()=>{const a=Math.round(norm($('spA').value)),n=$('spN').value.trim();if(!(a>0)||!n){alert('شرح و مبلغ را وارد کنید.');return}{const o={id:Date.now(),n,a,d:$('spD').value.trim()||today()};if(curPh)o.ph=curPh;spent.unshift(o);curPh='';$('spFn').textContent='';$('spF').value=''}$('spA').value='';$('spN').value='';render()};
 $('spList').addEventListener('click',e=>{const id=e.target.dataset.ds;if(id&&confirm('این هزینه حذف شود؟')){spent=spent.filter(x=>x.id!=id);render()}});
 syncMeta();
 
@@ -647,7 +647,7 @@ function post(){
   tr.classList.toggle('mine',VIEW&&u===myU);
   if(!VIEW&&t>=0&&p>t)extra.push(ul(u)+': پرداخت از جمع کل بیشتر است ('+fa(p-t)+' تومان اضافه) و به‌عنوان بستانکاری به دورهٔ بعد می‌رود.')});
  const gt=document.querySelector('#tf td.gt');if(gt)gt.classList.toggle('good',any&&!anyBad&&tot.some(v=>v>0));
- if(!VIEW){const w=$('warn'),prevX=w.dataset.x||'';if(prevX&&w.innerHTML.endsWith(prevX)){w.innerHTML=w.innerHTML.slice(0,w.innerHTML.length-prevX.length).replace(/<br>$/,'')}const xh=extra.join('<br>');w.dataset.x=xh;if(xh){w.hidden=false;w.innerHTML=(w.innerHTML?w.innerHTML+'<br>':'')+xh}else if(!w.innerHTML)w.hidden=true}
+ if(!VIEW&&extra.length){const w=$('warn');w.hidden=false;w.innerHTML=(w.innerHTML?w.innerHTML+'<br>':'')+extra.join('<br>')}
  const nt=$('notice');if(notice.trim()){const h=hs(notice.trim()),seen=LS.g('ghaem-seen-notice')===h;nt.innerHTML=(VIEW&&!seen?'<span class="newb">جدید</span> ':'')+'📢 '+esc(notice.trim());nt.dataset.h=h;nt.style.cursor=VIEW&&!seen?'pointer':''}
  uBtn();myCard();renderPie();renderHist();rmSync()}
 $('notice').addEventListener('click',()=>{if(VIEW&&$('notice').dataset.h){LS.s('ghaem-seen-notice',$('notice').dataset.h);post()}});
@@ -700,7 +700,7 @@ plBtn.onclick=()=>{const a=Math.round(norm($('plA').value)),u=+$('plU').value;if
   pay[u]=(pay[u]||0)+a;x.u=u;x.a=a;x.d=$('plD').value.trim()||x.d||today();x.t=$('plN').value.trim();plReset();render();renderPay();return}
  const rem=unitTot(u)-(pay[u]||0);if(rem>=0&&a>rem&&!confirm('این مبلغ از باقی‌مانده واحد ('+fa(rem)+' تومان) بیشتر است و اضافه‌اش بستانکاری می‌شود. ثبت شود؟'))return;plOrig()};
 $('plList').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!b.dataset.ed)return;const x=plog.find(q=>q.id==b.dataset.ed);if(!x)return;plEd=x.id;$('plU').value=String(x.u);$('plA').value=pd(x.a);$('plD').value=x.d||'';$('plN').value=x.t||'';plBtn.textContent='💾 ذخیرهٔ ویرایش';plC.hidden=false;$('plA').scrollIntoView({block:'center'});$('plA').focus()});
-spBtn.onclick=()=>{if(spEd){const x=spent.find(q=>q.id===spEd),a=Math.round(norm($('spA').value)),n=$('spN').value.trim();if(!x)return spReset();if(!(a>0)||!n){alert('شرح و مبلغ را وارد کنید.');return}x.a=a;x.n=n;x.d=$('spD').value.trim()||x.d;spReset();render();return}spOrig()};
+spBtn.onclick=()=>{if(spEd){const x=spent.find(q=>q.id===spEd),a=Math.round(norm($('spA').value)),n=$('spN').value.trim();if(!x)return spReset();if(!(a>0)||!n){alert('شرح و مبلغ را وارد کنید.');return}x.a=a;x.n=n;x.d=$('spD').value.trim()||x.d;if(curPh){x.ph=curPh;delete x.img;curPh='';$('spFn').textContent='';$('spF').value=''}spReset();render();return}spOrig()};
 $('spList').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!b.dataset.es)return;const x=spent.find(q=>q.id==b.dataset.es);if(!x)return;spEd=x.id;$('spN').value=x.n;$('spA').value=pd(x.a);$('spD').value=x.d||'';spBtn.textContent='💾 ذخیرهٔ ویرایش';spC.hidden=false;$('spA').scrollIntoView({block:'center'});$('spA').focus()});
 /* --- پیام و رسید واحدها --- */
 function rmSync(){const s=$('rmU');if(!s)return;const n=N(),cur=s.value;s.innerHTML=Array.from({length:n},(_,u)=>`<option value="${u}">${esc(ul(u))}</option>`).join('');s.value=cur&&+cur<n?cur:String(Math.max(0,myU>=0&&myU<n?myU:0));
@@ -770,6 +770,30 @@ const _lsW=loadSnap;loadSnap=function(o){_lsW(o);renderWb()};
 renderWb();
 })();
 
+
+/* ===== عکس رسید برای هزینه‌های صندوق ===== */
+let curPh='',phTarget=null;
+function shrinkImg(file,cb){const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const M=1280,k=Math.min(1,M/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(im,0,0,c.width,c.height);cb(c.toDataURL('image/jpeg',.72))};im.onerror=()=>alert('این عکس خوانده نشد.');im.src=r.result};r.readAsDataURL(file)}
+$('spF').onchange=()=>{const f=$('spF').files[0];if(!f)return;shrinkImg(f,d=>{curPh=d;$('spFn').textContent='✓ عکس آماده است ('+pd(Math.round(d.length*0.75/1024))+' کیلوبایت)'})};
+$('spF2').onchange=()=>{const f=$('spF2').files[0],x=spent.find(q=>q.id==phTarget);$('spF2').value='';if(!f||!x)return;shrinkImg(f,d=>{x.ph=d;delete x.img;render()})};
+function showRcp(src,x){const o=document.createElement('div');o.style.cssText='position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.88);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:12px;gap:10px';
+ o.innerHTML='<div style="color:#fff;font-weight:bold;font-size:14px;text-align:center"></div><img style="max-width:100%;max-height:78vh;border-radius:10px;background:#fff;touch-action:pinch-zoom"><div class="row" style="justify-content:center"></div>';
+ o.firstChild.textContent=x.n+' — '+money(x.a);o.querySelector('img').src=src;const row=o.lastChild;
+ const cl=document.createElement('button');cl.className='gold';cl.textContent='بستن';cl.onclick=()=>o.remove();row.appendChild(cl);
+ if(!VIEW){const dl=document.createElement('button');dl.className='x';dl.textContent='حذف عکس';dl.onclick=()=>{if(confirm('عکس این رسید حذف شود؟')){delete x.ph;delete x.img;o.remove();render()}};row.appendChild(dl)}
+ o.onclick=e=>{if(e.target===o)o.remove()};document.body.appendChild(o)}
+$('spList').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.im){const x=spent.find(q=>q.id==b.dataset.im);if(x)showRcp(x.ph||x.img,x)}
+ else if(b.dataset.ph){phTarget=b.dataset.ph;$('spF2').click()}});
+/* بارگذاری عکس‌های جدید در مخزن، قبل از انتشار data.json */
+async function uploadRcp(){const g=ghc();if(!g||VIEW)return true;let ok=true,ch=false;
+ for(const x of spent.filter(q=>q.ph)){try{const path='receipts/'+x.id+'.jpg',url=ghUrl(g).replace(/data\.json$/,path),q=g.b?'?ref='+encodeURIComponent(g.b):'';let sha;
+   const gr=await fetch(url+q,{headers:ghH(g),cache:'no-store'});if(gr.status==200)sha=(await gr.json()).sha;else if(gr.status!=404)throw 0;
+   const body={message:'receipt',content:x.ph.split(',')[1]};if(sha)body.sha=sha;if(g.b)body.branch=g.b;
+   const pr=await fetch(url,{method:'PUT',headers:Object.assign({'Content-Type':'application/json'},ghH(g)),body:JSON.stringify(body)});
+   if(!pr.ok)throw 0;x.img=path;delete x.ph;ch=true}catch(e){ok=false}}
+ if(ch){save();render()}return ok}
+const _pubR=publish;publish=async function(force){if(!VIEW&&ghc()&&spent.some(q=>q.ph)){pubBar('⏳ در حال بارگذاری عکس رسید…');const ok=await uploadRcp();if(!ok)pubBar('⚠️ بارگذاری عکس رسید ناموفق بود؛ بعداً «انتشار الان» را بزنید')}return _pubR(force)};
 </script>
 </body>
 </html>
